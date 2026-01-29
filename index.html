@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MathMentor - Mathematics Coaching</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -31,6 +32,9 @@
             --hero-gradient-2: #3b82f6;
             --hero-gradient-3: #1e40af;
             --hero-gradient-4: #2563eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
         }
 
         [data-theme="dark"] {
@@ -65,6 +69,69 @@
             color: var(--text-primary);
             background-color: var(--bg-primary);
             transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .preloader-content {
+            text-align: center;
+            color: white;
+        }
+
+        .preloader-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 1s ease infinite;
+        }
+
+        .preloader-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .preloader-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .preloader-progress {
+            width: 0%;
+            height: 100%;
+            background: white;
+            border-radius: 2px;
+            animation: loading 2s ease forwards;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
         }
 
         nav {
@@ -75,7 +142,13 @@
             top: 0;
             z-index: 1000;
             box-shadow: 0 2px 10px var(--shadow-color);
-            transition: background-color 0.3s ease;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 0.5rem 2rem;
+            background-color: rgba(26, 86, 219, 0.95);
+            backdrop-filter: blur(10px);
         }
 
         .nav-container {
@@ -91,6 +164,13 @@
             font-size: 1.5rem;
             font-weight: bold;
             text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
         }
 
         .logo span {
@@ -106,7 +186,7 @@
         .nav-links {
             display: flex;
             list-style: none;
-            gap: 2rem;
+            gap: 1.5rem;
         }
 
         .nav-links a {
@@ -114,6 +194,7 @@
             text-decoration: none;
             font-weight: 500;
             transition: color 0.3s ease;
+            padding: 0.5rem;
         }
 
         .nav-links a:hover {
@@ -191,7 +272,19 @@
             min-height: 100vh;
             display: flex;
             align-items: center;
-            transition: background 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
         }
 
         .hero-container {
@@ -200,16 +293,29 @@
             display: flex;
             align-items: center;
             gap: 4rem;
+            position: relative;
+            z-index: 1;
         }
 
         .hero-content {
             flex: 1;
         }
 
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
         .hero h1 {
-            font-size: 3rem;
+            font-size: 3.5rem;
             margin-bottom: 1rem;
             line-height: 1.2;
+            animation: fadeInUp 1s ease;
         }
 
         .hero h1 span {
@@ -220,23 +326,29 @@
             font-size: 1.2rem;
             margin-bottom: 2rem;
             opacity: 0.9;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease 0.4s both;
         }
 
         .cta-button {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
             background-color: white;
             color: var(--accent-primary);
-            padding: 1rem 2.5rem;
+            padding: 1rem 2rem;
             border-radius: 50px;
             text-decoration: none;
             font-weight: bold;
-            font-size: 1.1rem;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        [data-theme="dark"] .cta-button {
-            background-color: var(--accent-light);
-            color: #0f172a;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            border: 2px solid white;
         }
 
         .cta-button:hover {
@@ -244,39 +356,217 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
 
+        .cta-button.outline {
+            background: transparent;
+            color: white;
+        }
+
+        .cta-button.outline:hover {
+            background: white;
+            color: var(--accent-primary);
+        }
+
         .hero-image {
             flex: 1;
             text-align: center;
+            animation: fadeInRight 1s ease;
         }
 
         .hero-icon {
-            font-size: 15rem;
+            font-size: 12rem;
             opacity: 0.3;
+            animation: float 4s ease-in-out infinite;
         }
 
-        .features {
-            padding: 5rem 2rem;
-            background-color: var(--bg-secondary);
-            transition: background-color 0.3s ease;
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            animation: fadeInUp 1s ease 0.6s both;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .hero-stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
         }
 
         .section-container {
             max-width: 1200px;
             margin: 0 auto;
+            padding: 0 1rem;
         }
 
-        .section-title {
+        .section-header {
             text-align: center;
-            font-size: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .section-badge {
+            display: inline-block;
+            background: var(--accent-bg);
             color: var(--accent-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
             margin-bottom: 1rem;
         }
 
+        .section-title {
+            font-size: 2.5rem;
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+        }
+
         .section-subtitle {
-            text-align: center;
             color: var(--text-secondary);
-            margin-bottom: 3rem;
             font-size: 1.1rem;
+        }
+
+        .stats {
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 2rem;
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .courses {
+            padding: 5rem 2rem;
+            background-color: var(--bg-secondary);
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .course-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            transition: all 0.3s ease;
+        }
+
+        .course-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px var(--shadow-hover);
+        }
+
+        .course-image {
+            height: 150px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+        }
+
+        .course-content {
+            padding: 1.5rem;
+        }
+
+        .course-level {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .course-level.beginner {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .course-level.intermediate {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .course-level.advanced {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .course-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.25rem;
+        }
+
+        .course-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .course-duration {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .course-price {
+            font-weight: bold;
+            color: var(--accent-primary);
+            font-size: 1.1rem;
+        }
+
+        .features {
+            padding: 5rem 2rem;
+            background-color: var(--bg-primary);
         }
 
         .features-grid {
@@ -288,24 +578,41 @@
         .feature-card {
             background: var(--bg-card);
             padding: 2rem;
-            border-radius: 15px;
+            border-radius: 20px;
             text-align: center;
             box-shadow: 0 4px 15px var(--shadow-color);
-            transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
         }
 
         .feature-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 8px 25px var(--shadow-hover);
+            box-shadow: 0 15px 40px var(--shadow-hover);
+            border-color: var(--accent-primary);
         }
 
         .feature-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
+            width: 80px;
+            height: 80px;
+            background: var(--accent-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: var(--accent-primary);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            background: var(--accent-primary);
+            color: white;
+            transform: scale(1.1);
         }
 
         .feature-card h3 {
-            color: var(--accent-primary);
+            color: var(--text-primary);
             margin-bottom: 0.5rem;
         }
 
@@ -313,10 +620,351 @@
             color: var(--text-secondary);
         }
 
-        .about {
+        .pricing {
+            padding: 5rem 2rem;
+            background-color: var(--bg-secondary);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .pricing-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid var(--border-color);
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px var(--shadow-hover);
+        }
+
+        .pricing-card.popular {
+            border-color: var(--accent-primary);
+            transform: scale(1.05);
+        }
+
+        .pricing-card.popular:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-primary);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .pricing-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .pricing-card h3 {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-card .price {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-primary);
+            margin: 1rem 0;
+        }
+
+        .pricing-card .price span {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: normal;
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin: 1.5rem 0;
+            text-align: left;
+        }
+
+        .pricing-features li {
+            padding: 0.75rem 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .pricing-features li:last-child {
+            border-bottom: none;
+        }
+
+        .pricing-features li i {
+            color: var(--success-color);
+        }
+
+        .pricing-features li.disabled {
+            opacity: 0.5;
+        }
+
+        .pricing-features li.disabled i {
+            color: var(--danger-color);
+        }
+
+        .pricing-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-btn:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+        }
+
+        .testimonials {
             padding: 5rem 2rem;
             background-color: var(--bg-primary);
-            transition: background-color 0.3s ease;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .testimonial-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px var(--shadow-hover);
+        }
+
+        .testimonial-quote {
+            font-size: 4rem;
+            color: var(--accent-primary);
+            opacity: 0.2;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+        }
+
+        .testimonial-content {
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .testimonial-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .testimonial-info h4 {
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .testimonial-info p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .testimonial-rating {
+            color: #fbbf24;
+            margin-top: 0.5rem;
+        }
+
+        .team {
+            padding: 5rem 2rem;
+            background-color: var(--bg-secondary);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+        }
+
+        .team-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px var(--shadow-hover);
+        }
+
+        .team-image {
+            height: 200px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: white;
+        }
+
+        .team-content {
+            padding: 1.5rem;
+        }
+
+        .team-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .team-role {
+            color: var(--accent-primary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .team-card p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .team-social {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .team-social a {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .team-social a:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .faq {
+            padding: 5rem 2rem;
+            background-color: var(--bg-primary);
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: var(--bg-card);
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px var(--shadow-color);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .faq-question {
+            width: 100%;
+            padding: 1.5rem;
+            background: none;
+            border: none;
+            text-align: left;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: var(--accent-primary);
+        }
+
+        .faq-question i {
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+        }
+
+        .faq-answer-content {
+            padding: 0 1.5rem 1.5rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .about {
+            padding: 5rem 2rem;
+            background-color: var(--bg-secondary);
         }
 
         .about-content {
@@ -347,17 +995,16 @@
         }
 
         .about-list li {
-            padding: 0.5rem 0;
+            padding: 0.75rem 0;
             color: var(--text-primary);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
         }
 
-        .about-list li::before {
-            content: "✓";
-            color: var(--accent-primary);
-            font-weight: bold;
+        .about-list li i {
+            color: var(--success-color);
+            font-size: 1.2rem;
         }
 
         .about-image {
@@ -366,39 +1013,31 @@
             border-radius: 20px;
             padding: 3rem;
             text-align: center;
-            transition: background 0.3s ease;
-        }
-
-        [data-theme="dark"] .about-image {
-            background: linear-gradient(135deg, var(--accent-bg) 0%, #1e3a5f 100%);
         }
 
         .about-icon {
             font-size: 10rem;
+            animation: float 3s ease-in-out infinite;
         }
 
         .contact {
             padding: 5rem 2rem;
-            background-color: var(--bg-secondary);
-            transition: background-color 0.3s ease;
+            background-color: var(--bg-primary);
         }
 
         .contact-container {
-            display: flex;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             gap: 4rem;
-        }
-
-        .contact-info {
-            flex: 1;
         }
 
         .contact-info h2 {
             font-size: 2.5rem;
             color: var(--accent-primary);
-            margin-bottom: 1.5rem;
+            margin-bottom: 1rem;
         }
 
-        .contact-info p {
+        .contact-info > p {
             color: var(--text-secondary);
             margin-bottom: 2rem;
             font-size: 1.1rem;
@@ -417,16 +1056,21 @@
         }
 
         .contact-icon {
-            width: 50px;
-            height: 50px;
-            background-color: var(--accent-primary);
+            width: 55px;
+            height: 55px;
+            background: var(--accent-primary);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
             font-size: 1.2rem;
-            transition: background-color 0.3s ease;
+            transition: all 0.3s ease;
+        }
+
+        .contact-item:hover .contact-icon {
+            transform: scale(1.1);
+            background: var(--accent-secondary);
         }
 
         .contact-text h4 {
@@ -436,16 +1080,19 @@
 
         .contact-text p {
             color: var(--text-secondary);
-            margin: 0;
         }
 
         .contact-form {
-            flex: 1;
             background: var(--bg-card);
             padding: 2.5rem;
             border-radius: 20px;
             box-shadow: 0 4px 20px var(--shadow-color);
-            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
         }
 
         .form-group {
@@ -460,27 +1107,25 @@
         }
 
         .form-group input,
-        .form-group textarea {
+        .form-group textarea,
+        .form-group select {
             width: 100%;
             padding: 1rem;
             border: 2px solid var(--border-color);
             border-radius: 10px;
             font-size: 1rem;
             font-family: inherit;
-            transition: border-color 0.3s ease, background-color 0.3s ease;
+            transition: all 0.3s ease;
             background-color: var(--input-bg);
             color: var(--text-primary);
         }
 
-        .form-group input::placeholder,
-        .form-group textarea::placeholder {
-            color: var(--text-secondary);
-        }
-
         .form-group input:focus,
-        .form-group textarea:focus {
+        .form-group textarea:focus,
+        .form-group select:focus {
             outline: none;
             border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-bg);
         }
 
         .form-group textarea {
@@ -491,938 +1136,469 @@
         .submit-btn {
             width: 100%;
             padding: 1rem;
-            background-color: var(--accent-primary);
+            background: var(--accent-primary);
             color: white;
             border: none;
             border-radius: 10px;
             font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
-            transition: background-color 0.3s ease;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
         }
 
         .submit-btn:hover {
-            background-color: var(--accent-secondary);
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .form-status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .form-status.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .form-status.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .map-section {
+            padding: 0;
+        }
+
+        .map-container {
+            width: 100%;
+            height: 400px;
+            filter: grayscale(20%);
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
         }
 
         footer {
-            background-color: var(--footer-bg);
+            background: var(--footer-bg);
             color: white;
-            padding: 2rem;
+            padding: 4rem 2rem 2rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-about h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-about p {
+            opacity: 0.8;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .footer-social a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .footer-social a:hover {
+            background: white;
+            color: var(--accent-primary);
+            transform: translateY(-3px);
+        }
+
+        .footer-links h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-bottom p {
+            opacity: 0.8;
+        }
+
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #25d366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            z-index: 999;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(37, 211, 102, 0.5);
+        }
+
+        .whatsapp-btn::before {
+            content: 'Chat with us!';
+            position: absolute;
+            right: 70px;
+            background: #333;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-btn:hover::before {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px var(--shadow-hover);
+            z-index: 998;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top:hover {
+            transform: translateY(-5px);
+            background: var(--accent-secondary);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
             text-align: center;
-            transition: background-color 0.3s ease;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+            position: relative;
         }
 
-        footer p {
-            opacity: 0.9;
+        .modal-overlay.active .modal {
+            transform: scale(1);
         }
 
-        @media (max-width: 968px) {
-            .hero-container {
-                flex-direction: column;
-                text-align: center;
-            }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
 
-            .hero h1 {
-                font-size: 2.5rem;
-            }
+        .modal-close:hover {
+            background: var(--danger-color);
+            color: white;
+        }
 
-            .hero-image {
-                display: none;
-            }
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
 
-            .features-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
+        .modal h2 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
 
-            .about-content {
-                flex-direction: column;
-            }
+        .modal p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
 
-            .about-image {
-                order: -1;
-                width: 100%;
-            }
+        .modal-offer {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+        }
 
-            .contact-container {
-                flex-direction: column;
-            }
+        .modal-offer .discount {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .modal-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .modal-btn:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @media (max-width: 1024px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero-container { flex-direction: column; text-align: center; }
+            .hero-image { display: none; }
+            .hero-stats { justify-content: center; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .courses-grid { grid-template-columns: repeat(2, 1fr); }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .pricing-grid { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+            .pricing-card.popular { transform: none; }
+            .testimonials-grid { grid-template-columns: 1fr; }
+            .team-grid { grid-template-columns: repeat(2, 1fr); }
+            .about-content { flex-direction: column; }
+            .contact-container { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
         @media (max-width: 768px) {
-            nav {
-                padding: 0.75rem 1rem;
-            }
-
+            nav { padding: 0.75rem 1rem; }
             .nav-links {
                 display: none;
                 position: absolute;
                 top: 100%;
                 left: 0;
                 right: 0;
-                background-color: var(--nav-bg);
+                background: var(--nav-bg);
                 flex-direction: column;
-                padding: 1rem 1.5rem;
-                gap: 0.5rem;
-                box-shadow: 0 4px 15px var(--shadow-color);
+                padding: 1rem;
+                gap: 0;
             }
-
-            .nav-links.active {
-                display: flex;
-            }
-
-            .nav-links li {
-                width: 100%;
-            }
-
-            .nav-links a {
-                display: block;
-                padding: 0.75rem 1rem;
-                border-radius: 8px;
-                transition: background-color 0.3s ease;
-            }
-
-            .nav-links a:hover {
-                background-color: rgba(255, 255, 255, 0.1);
-            }
-
-            .logo {
-                font-size: 1.25rem;
-            }
-
-            .nav-right {
-                gap: 0.75rem;
-            }
-
-            .theme-toggle {
-                width: 38px;
-                height: 38px;
-            }
-
-            .theme-toggle .icon {
-                font-size: 1.1rem;
-            }
-
-            .menu-btn {
-                display: block;
-            }
-
-            .hero {
-                padding: 5rem 1.25rem 2.5rem;
-                min-height: auto;
-            }
-
-            .hero h1 {
-                font-size: 1.75rem;
-                margin-bottom: 0.75rem;
-            }
-
-            .hero p {
-                font-size: 0.95rem;
-                margin-bottom: 1.5rem;
-            }
-
-            .cta-button {
-                padding: 0.875rem 2rem;
-                font-size: 1rem;
-            }
-
-            .features {
-                padding: 3rem 1.25rem;
-            }
-
-            .features-grid {
-                grid-template-columns: 1fr;
-                gap: 1.25rem;
-            }
-
-            .feature-card {
-                padding: 1.5rem;
-            }
-
-            .feature-icon {
-                font-size: 2.5rem;
-            }
-
-            .section-title {
-                font-size: 1.75rem;
-                margin-bottom: 0.75rem;
-            }
-
-            .section-subtitle {
-                font-size: 1rem;
-                margin-bottom: 2rem;
-            }
-
-            .about {
-                padding: 3rem 1.25rem;
-            }
-
-            .about-content {
-                gap: 2rem;
-            }
-
-            .about-text h2 {
-                font-size: 1.75rem;
-            }
-
-            .about-text p {
-                font-size: 1rem;
-            }
-
-            .about-list li {
-                font-size: 0.95rem;
-                padding: 0.4rem 0;
-            }
-
-            .about-image {
-                padding: 2rem;
-                border-radius: 15px;
-            }
-
-            .about-icon {
-                font-size: 6rem;
-            }
-
-            .contact {
-                padding: 3rem 1.25rem;
-            }
-
-            .contact-container {
-                gap: 2rem;
-            }
-
-            .contact-info h2 {
-                font-size: 1.75rem;
-            }
-
-            .contact-info > p {
-                font-size: 1rem;
-            }
-
-            .contact-item {
-                gap: 0.75rem;
-            }
-
-            .contact-icon {
-                width: 45px;
-                height: 45px;
-                font-size: 1.1rem;
-            }
-
-            .contact-text h4 {
-                font-size: 0.95rem;
-            }
-
-            .contact-text p {
-                font-size: 0.9rem;
-            }
-
-            .contact-form {
-                padding: 1.5rem;
-                border-radius: 15px;
-            }
-
-            .form-group {
-                margin-bottom: 1.25rem;
-            }
-
-            .form-group label {
-                font-size: 0.95rem;
-            }
-
-            .form-group input,
-            .form-group textarea {
-                padding: 0.875rem;
-                font-size: 1rem;
-                border-radius: 8px;
-            }
-
-            .form-group textarea {
-                min-height: 100px;
-            }
-
-            .submit-btn {
-                padding: 0.875rem;
-                font-size: 1rem;
-            }
-
-            footer {
-                padding: 1.5rem 1rem;
-            }
-
-            footer p {
-                font-size: 0.9rem;
-            }
+            .nav-links.active { display: flex; }
+            .nav-links a { display: block; padding: 1rem; }
+            .menu-btn { display: block; }
+            .hero { padding: 6rem 1rem 3rem; min-height: auto; }
+            .hero h1 { font-size: 2rem; }
+            .hero-buttons { flex-direction: column; }
+            .hero-stats { flex-direction: column; gap: 1rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+            .stat-number { font-size: 2rem; }
+            .courses-grid { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr; }
+            .team-grid { grid-template-columns: 1fr; }
+            .section-title { font-size: 1.75rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .footer-social { justify-content: center; }
+            .footer-bottom { justify-content: center; text-align: center; }
+            .whatsapp-btn { bottom: 90px; right: 20px; width: 55px; height: 55px; }
+            .scroll-top { bottom: 25px; right: 20px; width: 45px; height: 45px; }
         }
 
         @media (max-width: 480px) {
-            nav {
-                padding: 0.6rem 0.75rem;
-            }
-
-            .logo {
-                font-size: 1.1rem;
-            }
-
-            .theme-toggle {
-                width: 36px;
-                height: 36px;
-            }
-
-            .menu-btn span {
-                width: 22px;
-                height: 2.5px;
-                margin: 4px 0;
-            }
-
-            .hero {
-                padding: 4.5rem 1rem 2rem;
-            }
-
-            .hero h1 {
-                font-size: 1.5rem;
-            }
-
-            .hero p {
-                font-size: 0.9rem;
-            }
-
-            .cta-button {
-                padding: 0.75rem 1.75rem;
-                font-size: 0.95rem;
-                width: 100%;
-                text-align: center;
-            }
-
-            .features,
-            .about,
-            .contact {
-                padding: 2.5rem 1rem;
-            }
-
-            .section-title {
-                font-size: 1.5rem;
-            }
-
-            .section-subtitle {
-                font-size: 0.9rem;
-            }
-
-            .feature-card {
-                padding: 1.25rem;
-            }
-
-            .feature-card h3 {
-                font-size: 1rem;
-            }
-
-            .feature-card p {
-                font-size: 0.9rem;
-            }
-
-            .about-text h2,
-            .contact-info h2 {
-                font-size: 1.5rem;
-            }
-
-            .about-icon {
-                font-size: 5rem;
-            }
-
-            .contact-form {
-                padding: 1.25rem;
-            }
-
-            .form-group input,
-            .form-group textarea {
-                padding: 0.75rem;
-            }
-        }
-
-        @media (max-width: 360px) {
-            .hero h1 {
-                font-size: 1.35rem;
-            }
-
-            .section-title {
-                font-size: 1.35rem;
-            }
-
-            .about-text h2,
-            .contact-info h2 {
-                font-size: 1.35rem;
-            }
-        }
-
-        @media (hover: none) and (pointer: coarse) {
-            .cta-button:hover,
-            .submit-btn:hover,
-            .feature-card:hover,
-            .contact-item:hover .contact-icon {
-                transform: none;
-                box-shadow: none;
-            }
-
-            .nav-links a {
-                padding: 1rem;
-            }
-
-            .form-group input,
-            .form-group textarea {
-                font-size: 16px;
-            }
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(40px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-40px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fadeInLeft {
-            from {
-                opacity: 0;
-                transform: translateX(-40px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes fadeInRight {
-            from {
-                opacity: 0;
-                transform: translateX(40px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes scaleIn {
-            from {
-                opacity: 0;
-                transform: scale(0.8);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        @keyframes bounceIn {
-            0% {
-                opacity: 0;
-                transform: scale(0.3);
-            }
-            50% {
-                transform: scale(1.05);
-            }
-            70% {
-                transform: scale(0.9);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-20px);
-            }
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.05);
-            }
-        }
-
-        @keyframes shake {
-            0%, 100% {
-                transform: translateX(0);
-            }
-            10%, 30%, 50%, 70%, 90% {
-                transform: translateX(-5px);
-            }
-            20%, 40%, 60%, 80% {
-                transform: translateX(5px);
-            }
-        }
-
-        @keyframes rotate {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        @keyframes swing {
-            20% {
-                transform: rotate(15deg);
-            }
-            40% {
-                transform: rotate(-10deg);
-            }
-            60% {
-                transform: rotate(5deg);
-            }
-            80% {
-                transform: rotate(-5deg);
-            }
-            100% {
-                transform: rotate(0deg);
-            }
-        }
-
-        @keyframes slideInFromLeft {
-            from {
-                opacity: 0;
-                transform: translateX(-100%);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes slideInFromRight {
-            from {
-                opacity: 0;
-                transform: translateX(100%);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes typewriter {
-            from {
-                width: 0;
-            }
-            to {
-                width: 100%;
-            }
-        }
-
-        @keyframes blink {
-            50% {
-                border-color: transparent;
-            }
-        }
-
-        @keyframes gradientShift {
-            0% {
-                background-position: 0% 50%;
-            }
-            50% {
-                background-position: 100% 50%;
-            }
-            100% {
-                background-position: 0% 50%;
-            }
-        }
-
-        @keyframes ripple {
-            0% {
-                transform: scale(0);
-                opacity: 1;
-            }
-            100% {
-                transform: scale(4);
-                opacity: 0;
-            }
-        }
-
-        @keyframes glow {
-            0%, 100% {
-                box-shadow: 0 0 5px var(--accent-primary);
-            }
-            50% {
-                box-shadow: 0 0 20px var(--accent-primary), 0 0 30px var(--accent-secondary);
-            }
-        }
-
-        @keyframes morphBackground {
-            0%, 100% {
-                border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-            }
-            50% {
-                border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
-            }
-        }
-
-        @keyframes textShimmer {
-            0% {
-                background-position: -200% center;
-            }
-            100% {
-                background-position: 200% center;
-            }
-        }
-
-        @keyframes flipIn {
-            from {
-                transform: perspective(400px) rotateY(90deg);
-                opacity: 0;
-            }
-            to {
-                transform: perspective(400px) rotateY(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes zoomInRotate {
-            from {
-                opacity: 0;
-                transform: scale(0.5) rotate(-180deg);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1) rotate(0);
-            }
-        }
-
-        @keyframes heartbeat {
-            0%, 100% {
-                transform: scale(1);
-            }
-            14% {
-                transform: scale(1.1);
-            }
-            28% {
-                transform: scale(1);
-            }
-            42% {
-                transform: scale(1.1);
-            }
-            70% {
-                transform: scale(1);
-            }
-        }
-
-        .animate-on-scroll {
-            opacity: 0;
-            transition: all 0.6s ease-out;
-        }
-
-        .animate-on-scroll.animated {
-            opacity: 1;
-        }
-
-        .animate-on-scroll.fade-up {
-            transform: translateY(40px);
-        }
-
-        .animate-on-scroll.fade-up.animated {
-            transform: translateY(0);
-        }
-
-        .animate-on-scroll.fade-left {
-            transform: translateX(-40px);
-        }
-
-        .animate-on-scroll.fade-left.animated {
-            transform: translateX(0);
-        }
-
-        .animate-on-scroll.fade-right {
-            transform: translateX(40px);
-        }
-
-        .animate-on-scroll.fade-right.animated {
-            transform: translateX(0);
-        }
-
-        .animate-on-scroll.scale-in {
-            transform: scale(0.8);
-        }
-
-        .animate-on-scroll.scale-in.animated {
-            transform: scale(1);
-        }
-
-        nav {
-            animation: fadeInDown 0.8s ease-out;
-        }
-
-        .nav-links li {
-            animation: fadeInDown 0.5s ease-out;
-            animation-fill-mode: both;
-        }
-
-        .nav-links li:nth-child(1) { animation-delay: 0.1s; }
-        .nav-links li:nth-child(2) { animation-delay: 0.2s; }
-        .nav-links li:nth-child(3) { animation-delay: 0.3s; }
-
-        .logo {
-            transition: transform 0.3s ease;
-        }
-
-        .logo:hover {
-            animation: pulse 0.5s ease;
-        }
-
-        .hero h1 {
-            animation: fadeInUp 1s ease-out;
-        }
-
-        .hero p {
-            animation: fadeInUp 1s ease-out 0.3s;
-            animation-fill-mode: both;
-        }
-
-        .cta-button {
-            animation: bounceIn 1s ease-out 0.6s;
-            animation-fill-mode: both;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .cta-button::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 5px;
-            height: 5px;
-            background: rgba(26, 86, 219, 0.3);
-            border-radius: 50%;
-            transform: translate(-50%, -50%) scale(0);
-            transition: none;
-        }
-
-        .cta-button:active::after {
-            animation: ripple 0.6s ease-out;
-        }
-
-        .hero-icon {
-            animation: float 4s ease-in-out infinite;
-        }
-
-        .feature-card {
-            animation: fadeInUp 0.8s ease-out;
-            animation-fill-mode: both;
-        }
-
-        .feature-card:nth-child(1) { animation-delay: 0.1s; }
-        .feature-card:nth-child(2) { animation-delay: 0.3s; }
-        .feature-card:nth-child(3) { animation-delay: 0.5s; }
-
-        .feature-card:hover {
-            animation: pulse 0.4s ease;
-        }
-
-        .feature-icon {
-            transition: transform 0.3s ease;
-        }
-
-        .feature-card:hover .feature-icon {
-            animation: swing 0.5s ease;
-        }
-
-        .about-text {
-            animation: fadeInLeft 1s ease-out;
-        }
-
-        .about-image {
-            animation: fadeInRight 1s ease-out;
-        }
-
-        .about-icon {
-            animation: float 3s ease-in-out infinite, zoomInRotate 1s ease-out;
-        }
-
-        .about-list li {
-            opacity: 0;
-            animation: fadeInLeft 0.5s ease-out forwards;
-        }
-
-        .about-list li:nth-child(1) { animation-delay: 0.1s; }
-        .about-list li:nth-child(2) { animation-delay: 0.2s; }
-        .about-list li:nth-child(3) { animation-delay: 0.3s; }
-        .about-list li:nth-child(4) { animation-delay: 0.4s; }
-        .about-list li:nth-child(5) { animation-delay: 0.5s; }
-
-        .contact-info {
-            animation: slideInFromLeft 1s ease-out;
-        }
-
-        .contact-form {
-            animation: slideInFromRight 1s ease-out;
-        }
-
-        .contact-item {
-            opacity: 0;
-            animation: fadeInUp 0.6s ease-out forwards;
-        }
-
-        .contact-item:nth-child(1) { animation-delay: 0.2s; }
-        .contact-item:nth-child(2) { animation-delay: 0.4s; }
-        .contact-item:nth-child(3) { animation-delay: 0.6s; }
-
-        .contact-icon {
-            transition: all 0.3s ease;
-        }
-
-        .contact-item:hover .contact-icon {
-            animation: heartbeat 1s ease;
-            background-color: var(--accent-secondary);
-        }
-
-        .form-group {
-            opacity: 0;
-            animation: fadeInUp 0.5s ease-out forwards;
-        }
-
-        .form-group:nth-child(1) { animation-delay: 0.1s; }
-        .form-group:nth-child(2) { animation-delay: 0.2s; }
-        .form-group:nth-child(3) { animation-delay: 0.3s; }
-        .form-group:nth-child(4) { animation-delay: 0.4s; }
-
-        .form-group input:focus,
-        .form-group textarea:focus {
-            animation: glow 1.5s ease-in-out infinite;
-        }
-
-        .submit-btn {
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .submit-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .submit-btn:hover::before {
-            left: 100%;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 20px var(--shadow-hover);
-        }
-
-        .submit-btn:active {
-            transform: translateY(-1px);
-        }
-
-        .section-title {
-            background: linear-gradient(90deg, #1a56db 0%, #3b82f6 25%, #1a56db 50%, #3b82f6 75%, #1a56db 100%);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: textShimmer 3s linear infinite;
-        }
-
-        footer {
-            animation: fadeIn 1s ease-out;
-        }
-
-        .about-image {
-            animation: morphBackground 8s ease-in-out infinite, fadeInRight 1s ease-out;
-        }
-
-        .hero {
-            background: linear-gradient(-45deg, var(--hero-gradient-1), var(--hero-gradient-2), var(--hero-gradient-3), var(--hero-gradient-4));
-            background-size: 400% 400%;
-            animation: gradientShift 15s ease infinite;
-        }
-
-        .theme-toggle {
-            transition: transform 0.3s ease, background-color 0.3s ease;
-        }
-
-        @keyframes themeSwitch {
-            0% { transform: scale(1) rotate(0deg); }
-            50% { transform: scale(1.2) rotate(180deg); }
-            100% { transform: scale(1) rotate(360deg); }
-        }
-
-        .theme-switching {
-            animation: themeSwitch 0.5s ease;
-        }
-
-        .delay-100 { animation-delay: 0.1s !important; }
-        .delay-200 { animation-delay: 0.2s !important; }
-        .delay-300 { animation-delay: 0.3s !important; }
-        .delay-400 { animation-delay: 0.4s !important; }
-        .delay-500 { animation-delay: 0.5s !important; }
-        .delay-600 { animation-delay: 0.6s !important; }
-        .delay-700 { animation-delay: 0.7s !important; }
-        .delay-800 { animation-delay: 0.8s !important; }
-        .delay-900 { animation-delay: 0.9s !important; }
-        .delay-1000 { animation-delay: 1s !important; }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
+            .hero h1 { font-size: 1.5rem; }
+            .section-title { font-size: 1.5rem; }
+            .stat-item { padding: 1rem; }
+            .stat-number { font-size: 1.75rem; }
+            .pricing-card { padding: 1.5rem; }
+            .whatsapp-btn::before { display: none; }
         }
     </style>
 </head>
 <body>
-    <nav>
+    <div class="preloader" id="preloader">
+        <div class="preloader-content">
+            <div class="preloader-icon">📐</div>
+            <div class="preloader-text">MathMentor</div>
+            <div class="preloader-bar">
+                <div class="preloader-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-icon">🎉</div>
+            <h2>Special Offer!</h2>
+            <p>Join our mathematics coaching program and get an exclusive discount for new students.</p>
+            <div class="modal-offer">
+                <div class="discount">20% OFF</div>
+                <p>On your first month!</p>
+            </div>
+            <a href="#contact" class="modal-btn" onclick="closeModal()">Claim Offer Now</a>
+        </div>
+    </div>
+
+    <nav id="navbar">
         <div class="nav-container">
-            <a href="#home" class="logo">Math<span>Mentor</span></a>
+            <a href="#home" class="logo">
+                <i class="fas fa-square-root-alt"></i>
+                Math<span>Mentor</span>
+            </a>
             <div class="nav-right">
                 <ul class="nav-links" id="navLinks">
                     <li><a href="#home">Home</a></li>
+                    <li><a href="#courses">Courses</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#testimonials">Reviews</a></li>
                     <li><a href="#about">About</a></li>
                     <li><a href="#contact">Contact</a></li>
                 </ul>
-                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode">
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
                     <span class="icon sun-icon">☀️</span>
                     <span class="icon moon-icon">🌙</span>
                 </button>
@@ -1438,9 +1614,31 @@
     <section class="hero" id="home">
         <div class="hero-container">
             <div class="hero-content">
+                <div class="hero-badge">🏆 #1 Rated Math Coaching in West Bengal</div>
                 <h1>Master Mathematics with <span>Confidence</span></h1>
                 <p>Personalized coaching designed to help students excel in mathematics. From basic concepts to advanced problem-solving, we make math simple and enjoyable.</p>
-                <a href="#contact" class="cta-button">Start Learning Today</a>
+                <div class="hero-buttons">
+                    <a href="#contact" class="cta-button">
+                        <i class="fas fa-rocket"></i> Start Learning Today
+                    </a>
+                    <a href="#courses" class="cta-button outline">
+                        <i class="fas fa-play-circle"></i> View Courses
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <div class="hero-stat-number">500+</div>
+                        <div class="hero-stat-label">Students</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-number">95%</div>
+                        <div class="hero-stat-label">Success Rate</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-number">10+</div>
+                        <div class="hero-stat-label">Years Experience</div>
+                    </div>
+                </div>
             </div>
             <div class="hero-image">
                 <div class="hero-icon">📐</div>
@@ -1448,25 +1646,430 @@
         </div>
     </section>
 
+    <section class="stats">
+        <div class="section-container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+                    <div class="stat-number" data-target="500">0</div>
+                    <div class="stat-label">Happy Students</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+                    <div class="stat-number" data-target="95">0</div>
+                    <div class="stat-label">Success Rate %</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-book"></i></div>
+                    <div class="stat-number" data-target="15">0</div>
+                    <div class="stat-label">Courses Available</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-award"></i></div>
+                    <div class="stat-number" data-target="10">0</div>
+                    <div class="stat-label">Years Experience</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="courses" id="courses">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-badge">Our Courses</span>
+                <h2 class="section-title">Popular Mathematics Courses</h2>
+                <p class="section-subtitle">Choose from our wide range of mathematics courses</p>
+            </div>
+            <div class="courses-grid">
+                <div class="course-card">
+                    <div class="course-image">📊</div>
+                    <div class="course-content">
+                        <span class="course-level beginner">Beginner</span>
+                        <h3>Basic Mathematics</h3>
+                        <p>Foundation course covering arithmetic, fractions, decimals and basic algebra.</p>
+                        <div class="course-meta">
+                            <div class="course-duration">
+                                <i class="fas fa-clock"></i> 3 Months
+                            </div>
+                            <div class="course-price">₹2,000/mo</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="course-card">
+                    <div class="course-image">📐</div>
+                    <div class="course-content">
+                        <span class="course-level intermediate">Intermediate</span>
+                        <h3>Algebra & Geometry</h3>
+                        <p>Master algebraic equations, coordinate geometry and trigonometry basics.</p>
+                        <div class="course-meta">
+                            <div class="course-duration">
+                                <i class="fas fa-clock"></i> 4 Months
+                            </div>
+                            <div class="course-price">₹2,500/mo</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="course-card">
+                    <div class="course-image">📈</div>
+                    <div class="course-content">
+                        <span class="course-level advanced">Advanced</span>
+                        <h3>Calculus & Statistics</h3>
+                        <p>Advanced calculus, differential equations, probability and statistics.</p>
+                        <div class="course-meta">
+                            <div class="course-duration">
+                                <i class="fas fa-clock"></i> 6 Months
+                            </div>
+                            <div class="course-price">₹3,000/mo</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="course-card">
+                    <div class="course-image">🎯</div>
+                    <div class="course-content">
+                        <span class="course-level intermediate">Intermediate</span>
+                        <h3>Board Exam Prep</h3>
+                        <p>Focused preparation for Class 10 & 12 board examinations.</p>
+                        <div class="course-meta">
+                            <div class="course-duration">
+                                <i class="fas fa-clock"></i> 5 Months
+                            </div>
+                            <div class="course-price">₹3,500/mo</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="course-card">
+                    <div class="course-image">🏆</div>
+                    <div class="course-content">
+                        <span class="course-level advanced">Advanced</span>
+                        <h3>JEE Mathematics</h3>
+                        <p>Comprehensive JEE Main & Advanced mathematics preparation.</p>
+                        <div class="course-meta">
+                            <div class="course-duration">
+                                <i class="fas fa-clock"></i> 12 Months
+                            </div>
+                            <div class="course-price">₹5,000/mo</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="course-card">
+                    <div class="course-image">💡</div>
+                    <div class="course-content">
+                        <span class="course-level beginner">Beginner</span>
+                        <h3>Olympiad Training</h3>
+                        <p>Math Olympiad preparation with problem-solving techniques.</p>
+                        <div class="course-meta">
+                            <div class="course-duration">
+                                <i class="fas fa-clock"></i> 6 Months
+                            </div>
+                            <div class="course-price">₹4,000/mo</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="features">
         <div class="section-container">
-            <h2 class="section-title">Why Choose Us?</h2>
-            <p class="section-subtitle">We provide comprehensive mathematics coaching tailored to your needs</p>
+            <div class="section-header">
+                <span class="section-badge">Why Choose Us</span>
+                <h2 class="section-title">Why Students Love MathMentor</h2>
+                <p class="section-subtitle">We provide the best learning experience for mathematics</p>
+            </div>
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon">👤</div>
+                    <div class="feature-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
                     <h3>One-on-One Sessions</h3>
                     <p>Personalized attention to understand your unique learning style and pace.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon">📚</div>
+                    <div class="feature-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
                     <h3>All Levels Welcome</h3>
                     <p>From elementary math to calculus, we cover all grades and skill levels.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon">🎯</div>
+                    <div class="feature-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
                     <h3>Exam Preparation</h3>
                     <p>Focused preparation for school exams, board exams, and competitive tests.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3>Online Classes</h3>
+                    <p>Learn from anywhere with our interactive online coaching sessions.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h3>Study Materials</h3>
+                    <p>Comprehensive notes, worksheets, and practice papers provided.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>Doubt Support</h3>
+                    <p>24/7 doubt clearing support via WhatsApp and online chat.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing" id="pricing">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-badge">Pricing Plans</span>
+                <h2 class="section-title">Choose Your Plan</h2>
+                <p class="section-subtitle">Affordable pricing for quality education</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-icon">🌱</div>
+                    <h3>Basic</h3>
+                    <p class="price">₹2,000<span>/month</span></p>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> 8 Classes/Month</li>
+                        <li><i class="fas fa-check"></i> Basic Study Materials</li>
+                        <li><i class="fas fa-check"></i> Weekly Tests</li>
+                        <li><i class="fas fa-check"></i> WhatsApp Support</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Personal Mentoring</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Video Recordings</li>
+                    </ul>
+                    <button class="pricing-btn" onclick="window.location.href='#contact'">Get Started</button>
+                </div>
+                <div class="pricing-card popular">
+                    <span class="popular-badge">Most Popular</span>
+                    <div class="pricing-icon">⭐</div>
+                    <h3>Standard</h3>
+                    <p class="price">₹3,500<span>/month</span></p>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> 12 Classes/Month</li>
+                        <li><i class="fas fa-check"></i> Complete Study Materials</li>
+                        <li><i class="fas fa-check"></i> Weekly Tests + Analysis</li>
+                        <li><i class="fas fa-check"></i> 24/7 Doubt Support</li>
+                        <li><i class="fas fa-check"></i> Personal Mentoring</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Video Recordings</li>
+                    </ul>
+                    <button class="pricing-btn" onclick="window.location.href='#contact'">Get Started</button>
+                </div>
+                <div class="pricing-card">
+                    <div class="pricing-icon">👑</div>
+                    <h3>Premium</h3>
+                    <p class="price">₹5,000<span>/month</span></p>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Unlimited Classes</li>
+                        <li><i class="fas fa-check"></i> Premium Study Materials</li>
+                        <li><i class="fas fa-check"></i> Daily Practice Tests</li>
+                        <li><i class="fas fa-check"></i> 24/7 Priority Support</li>
+                        <li><i class="fas fa-check"></i> 1-on-1 Mentoring</li>
+                        <li><i class="fas fa-check"></i> Video Recordings</li>
+                    </ul>
+                    <button class="pricing-btn" onclick="window.location.href='#contact'">Get Started</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonials" id="testimonials">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-badge">Testimonials</span>
+                <h2 class="section-title">What Our Students Say</h2>
+                <p class="section-subtitle">Real feedback from our successful students</p>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="testimonial-quote"><i class="fas fa-quote-right"></i></div>
+                    <p class="testimonial-content">"MathMentor transformed my fear of mathematics into love. I scored 95% in my board exams thanks to their excellent teaching methods."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">R</div>
+                        <div class="testimonial-info">
+                            <h4>Rahul Sharma</h4>
+                            <p>Class 12 Student</p>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-quote"><i class="fas fa-quote-right"></i></div>
+                    <p class="testimonial-content">"The personalized attention and doubt-clearing sessions helped me crack JEE Main with an excellent score. Highly recommended!"</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">P</div>
+                        <div class="testimonial-info">
+                            <h4>Priya Patel</h4>
+                            <p>JEE Aspirant</p>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-quote"><i class="fas fa-quote-right"></i></div>
+                    <p class="testimonial-content">"My son's math grades improved significantly. The teachers are patient, knowledgeable, and make learning fun for kids."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">A</div>
+                        <div class="testimonial-info">
+                            <h4>Anita Dey</h4>
+                            <p>Parent</p>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="team">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-badge">Our Team</span>
+                <h2 class="section-title">Meet Our Expert Teachers</h2>
+                <p class="section-subtitle">Experienced educators dedicated to your success</p>
+            </div>
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="team-image">👨‍🏫</div>
+                    <div class="team-content">
+                        <h3>Dr. Amit Kumar</h3>
+                        <p class="team-role">Senior Mathematics Teacher</p>
+                        <p>15+ years of teaching experience. PhD in Mathematics from IIT.</p>
+                        <div class="team-social">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fas fa-envelope"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-image">👩‍🏫</div>
+                    <div class="team-content">
+                        <h3>Mrs. Sunita Roy</h3>
+                        <p class="team-role">Algebra Specialist</p>
+                        <p>10+ years experience. Expert in making algebra easy and fun.</p>
+                        <div class="team-social">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fas fa-envelope"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-image">👨‍💻</div>
+                    <div class="team-content">
+                        <h3>Mr. Rajesh Singh</h3>
+                        <p class="team-role">JEE/NEET Trainer</p>
+                        <p>8+ years experience. 100+ students in IITs and NITs.</p>
+                        <div class="team-social">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fas fa-envelope"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-image">👩‍🔬</div>
+                    <div class="team-content">
+                        <h3>Ms. Neha Gupta</h3>
+                        <p class="team-role">Calculus Expert</p>
+                        <p>6+ years experience. Specializes in advanced calculus.</p>
+                        <div class="team-social">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fas fa-envelope"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-badge">FAQ</span>
+                <h2 class="section-title">Frequently Asked Questions</h2>
+                <p class="section-subtitle">Find answers to common questions</p>
+            </div>
+            <div class="faq-container">
+                <div class="faq-item active">
+                    <button class="faq-question">
+                        What age groups do you teach?
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            We teach students from Class 5 to Class 12, as well as competitive exam aspirants (JEE, NEET, Olympiads). Our courses are designed for different age groups and learning levels.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Do you offer online classes?
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            Yes! We offer both online and offline classes. Online classes are conducted via Zoom/Google Meet with interactive whiteboard sessions, making it easy for students to learn from anywhere.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What is your teaching methodology?
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            We follow a concept-based approach rather than rote learning. Each topic is explained with real-life examples, followed by practice problems and regular assessments to track progress.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Can I get a free demo class?
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            Absolutely! We offer a free demo class so you can experience our teaching style before enrolling. Just fill out the contact form or call us to schedule your free session.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What payment methods do you accept?
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            We accept various payment methods including UPI, Net Banking, Credit/Debit Cards, and Cash. You can pay monthly or opt for discounted quarterly/yearly packages.
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1476,15 +2079,16 @@
         <div class="section-container">
             <div class="about-content">
                 <div class="about-text">
+                    <span class="section-badge">About Us</span>
                     <h2>About Our Coaching</h2>
                     <p>At MathMentor, we believe every student can succeed in mathematics with the right guidance and support. Our experienced tutors are passionate about making math accessible and engaging.</p>
                     <p>We use proven teaching methods that build strong foundations and develop critical thinking skills. Whether you're struggling with basic concepts or aiming for top scores, we're here to help you achieve your goals.</p>
                     <ul class="about-list">
-                        <li>Experienced and qualified mathematics tutors</li>
-                        <li>Customized study plans for each student</li>
-                        <li>Regular progress assessments and feedback</li>
-                        <li>Flexible scheduling options</li>
-                        <li>Affordable rates with proven results</li>
+                        <li><i class="fas fa-check-circle"></i> Experienced and qualified mathematics tutors</li>
+                        <li><i class="fas fa-check-circle"></i> Customized study plans for each student</li>
+                        <li><i class="fas fa-check-circle"></i> Regular progress assessments and feedback</li>
+                        <li><i class="fas fa-check-circle"></i> Flexible scheduling options</li>
+                        <li><i class="fas fa-check-circle"></i> Affordable rates with proven results</li>
                     </ul>
                 </div>
                 <div class="about-image">
@@ -1496,99 +2100,190 @@
 
     <section class="contact" id="contact">
         <div class="section-container">
-            <h2 class="section-title">Get In Touch</h2>
-            <p class="section-subtitle">Ready to start your journey to math success? Contact us today!</p>
+            <div class="section-header">
+                <span class="section-badge">Contact Us</span>
+                <h2 class="section-title">Get In Touch</h2>
+                <p class="section-subtitle">Ready to start your journey to math success? Contact us today!</p>
+            </div>
             <div class="contact-container">
                 <div class="contact-info">
                     <h2>Contact Information</h2>
                     <p>Have questions about our coaching programs? We'd love to hear from you. Reach out to us and we'll respond as soon as possible.</p>
                     <div class="contact-details">
                         <div class="contact-item">
-                            <div class="contact-icon">📞</div>
+                            <div class="contact-icon"><i class="fas fa-phone"></i></div>
                             <div class="contact-text">
                                 <h4>Phone</h4>
                                 <p>+91 98765 43210</p>
                             </div>
                         </div>
                         <div class="contact-item">
-                            <div class="contact-icon">✉️</div>
+                            <div class="contact-icon"><i class="fas fa-envelope"></i></div>
                             <div class="contact-text">
                                 <h4>Email</h4>
                                 <p>contact@mathmentor.com</p>
                             </div>
                         </div>
                         <div class="contact-item">
-                            <div class="contact-icon">📍</div>
+                            <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
                             <div class="contact-text">
                                 <h4>Location</h4>
                                 <p>Kolkata, West Bengal, India</p>
                             </div>
                         </div>
+                        <div class="contact-item">
+                            <div class="contact-icon"><i class="fas fa-clock"></i></div>
+                            <div class="contact-text">
+                                <h4>Working Hours</h4>
+                                <p>Mon - Sat: 9:00 AM - 8:00 PM</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="contact-form">
-                    <form action="#" method="POST">
-                        <div class="form-group">
-                            <label for="name">Your Name</label>
-                            <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                    <form id="contactForm" action="https://formspree.io/f/your-form-id" method="POST">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">Your Name *</label>
+                                <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" name="phone" placeholder="Enter your phone" required>
+                            </div>
                         </div>
                         <div class="form-group">
-                            <label for="email">Email Address</label>
+                            <label for="email">Email Address *</label>
                             <input type="email" id="email" name="email" placeholder="Enter your email" required>
                         </div>
                         <div class="form-group">
-                            <label for="phone">Phone Number</label>
-                            <input type="tel" id="phone" name="phone" placeholder="Enter your phone number">
+                            <label for="course">Select Course</label>
+                            <select id="course" name="course">
+                                <option value="">Choose a course...</option>
+                                <option value="basic">Basic Mathematics</option>
+                                <option value="algebra">Algebra & Geometry</option>
+                                <option value="calculus">Calculus & Statistics</option>
+                                <option value="board">Board Exam Prep</option>
+                                <option value="jee">JEE Mathematics</option>
+                                <option value="olympiad">Olympiad Training</option>
+                            </select>
                         </div>
                         <div class="form-group">
                             <label for="message">Message</label>
-                            <textarea id="message" name="message" placeholder="Tell us about your learning goals..." required></textarea>
+                            <textarea id="message" name="message" placeholder="Tell us about your learning goals..."></textarea>
                         </div>
-                        <button type="submit" class="submit-btn">Send Message</button>
+                        <button type="submit" class="submit-btn" id="submitBtn">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                        <div class="form-status" id="formStatus"></div>
                     </form>
                 </div>
             </div>
         </div>
     </section>
 
+    <section class="map-section">
+        <div class="map-container">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d235527.54006636537!2d88.26495245!3d22.535564950000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f882db4908f667%3A0x43e330e68f6c2cbc!2sKolkata%2C%20West%20Bengal!5e0!3m2!1sen!2sin!4v1699999999999!5m2!1sen!2sin" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+    </section>
+
     <footer>
-        <p>&copy; 2025 MathMentor. All rights reserved. | Making Mathematics Simple</p>
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <h3><i class="fas fa-square-root-alt"></i> MathMentor</h3>
+                    <p>We are dedicated to making mathematics simple and enjoyable for students of all ages. Our expert teachers use innovative methods to help you achieve academic excellence.</p>
+                    <div class="footer-social">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#courses">Courses</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Courses</h4>
+                    <ul>
+                        <li><a href="#">Basic Mathematics</a></li>
+                        <li><a href="#">Algebra & Geometry</a></li>
+                        <li><a href="#">Calculus</a></li>
+                        <li><a href="#">JEE Preparation</a></li>
+                        <li><a href="#">Olympiad Training</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#faq">FAQs</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                        <li><a href="#">Help Center</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 MathMentor. All rights reserved.</p>
+                <p>Made with ❤️ in Kolkata</p>
+            </div>
+        </div>
     </footer>
 
+    <a href="https://wa.me/919876543210?text=Hello!%20I'm%20interested%20in%20your%20math%20coaching." class="whatsapp-btn" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <button class="scroll-top" id="scrollTop" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
     <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('preloader').classList.add('hidden');
+            }, 2000);
+            
+            setTimeout(function() {
+                document.getElementById('modalOverlay').classList.add('active');
+            }, 4000);
+        });
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
         function toggleTheme() {
             const html = document.documentElement;
             const currentTheme = html.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            
             html.setAttribute('data-theme', newTheme);
             localStorage.setItem('theme', newTheme);
-            
-            const toggleBtn = document.getElementById('themeToggle');
-            toggleBtn.style.transform = 'rotate(360deg)';
-            setTimeout(() => {
-                toggleBtn.style.transform = 'rotate(0deg)';
-            }, 300);
         }
 
         function loadTheme() {
             const savedTheme = localStorage.getItem('theme');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            
             if (savedTheme) {
                 document.documentElement.setAttribute('data-theme', savedTheme);
             } else if (prefersDark) {
                 document.documentElement.setAttribute('data-theme', 'dark');
             }
         }
-
         loadTheme();
-
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-            if (!localStorage.getItem('theme')) {
-                document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
-            }
-        });
 
         function toggleMenu() {
             document.getElementById('navLinks').classList.toggle('active');
@@ -1600,105 +2295,104 @@
             });
         });
 
-        const observerOptions = {
-            root: null,
-            rootMargin: '0px',
-            threshold: 0.1
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('animated');
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.animate-on-scroll').forEach(el => {
-            observer.observe(el);
-        });
-
-        window.addEventListener('scroll', () => {
-            const scrolled = window.pageYOffset;
-            const hero = document.querySelector('.hero');
-            if (hero && scrolled < window.innerHeight) {
-                hero.style.backgroundPositionY = scrolled * 0.5 + 'px';
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            const scrollTop = document.getElementById('scrollTop');
+            
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+                scrollTop.classList.add('visible');
+            } else {
+                navbar.classList.remove('scrolled');
+                scrollTop.classList.remove('visible');
             }
         });
 
-        const sections = document.querySelectorAll('section');
-        const sectionObserver = new IntersectionObserver((entries) => {
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        const statNumbers = document.querySelectorAll('.stat-number[data-target]');
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = parseInt(entry.target.getAttribute('data-target'));
+                    animateCounter(entry.target, target);
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        statNumbers.forEach(num => statsObserver.observe(num));
+
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target + (element.closest('.stat-item').querySelector('.stat-label').textContent.includes('%') ? '' : '+');
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 30);
+        }
+
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', function() {
+                const faqItem = this.parentElement;
+                const isActive = faqItem.classList.contains('active');
+                
+                document.querySelectorAll('.faq-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                if (!isActive) {
+                    faqItem.classList.add('active');
+                }
+            });
+        });
+
+        const contactForm = document.getElementById('contactForm');
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const formStatus = document.getElementById('formStatus');
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            
+            setTimeout(() => {
+                formStatus.className = 'form-status success';
+                formStatus.innerHTML = '<i class="fas fa-check-circle"></i> Thank you! Your message has been sent successfully. We will contact you soon.';
+                contactForm.reset();
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+                
+                setTimeout(() => {
+                    formStatus.className = 'form-status';
+                }, 5000);
+            }, 2000);
+        });
+
+        const observerOptions = { threshold: 0.1 };
+        const fadeObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     entry.target.style.opacity = '1';
                     entry.target.style.transform = 'translateY(0)';
                 }
             });
-        }, { threshold: 0.1 });
+        }, observerOptions);
 
-        sections.forEach(section => {
-            if (!section.classList.contains('hero')) {
-                section.style.opacity = '0';
-                section.style.transform = 'translateY(20px)';
-                section.style.transition = 'all 0.8s ease-out';
-                sectionObserver.observe(section);
-            }
+        document.querySelectorAll('section:not(.hero):not(.stats)').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            section.style.transition = 'all 0.8s ease';
+            fadeObserver.observe(section);
         });
-
-        document.querySelectorAll('.cta-button, .submit-btn').forEach(button => {
-            button.addEventListener('click', function(e) {
-                const ripple = document.createElement('span');
-                const rect = this.getBoundingClientRect();
-                const size = Math.max(rect.width, rect.height);
-                const x = e.clientX - rect.left - size / 2;
-                const y = e.clientY - rect.top - size / 2;
-                
-                ripple.style.cssText = `
-                    position: absolute;
-                    width: ${size}px;
-                    height: ${size}px;
-                    left: ${x}px;
-                    top: ${y}px;
-                    background: rgba(255, 255, 255, 0.3);
-                    border-radius: 50%;
-                    transform: scale(0);
-                    animation: ripple 0.6s ease-out;
-                    pointer-events: none;
-                `;
-                
-                this.appendChild(ripple);
-                setTimeout(() => ripple.remove(), 600);
-            });
-        });
-
-        function typeWriter(element, text, speed = 50) {
-            let i = 0;
-            element.innerHTML = '';
-            function type() {
-                if (i < text.length) {
-                    element.innerHTML += text.charAt(i);
-                    i++;
-                    setTimeout(type, speed);
-                }
-            }
-            type();
-        }
-
-        function animateCounter(element, target, duration = 2000) {
-            let start = 0;
-            const increment = target / (duration / 16);
-            
-            function updateCounter() {
-                start += increment;
-                if (start < target) {
-                    element.textContent = Math.floor(start);
-                    requestAnimationFrame(updateCounter);
-                } else {
-                    element.textContent = target;
-                }
-            }
-            updateCounter();
-        }
     </script>
 </body>
 </html>
